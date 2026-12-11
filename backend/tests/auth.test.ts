@@ -69,3 +69,53 @@ describe('POST /api/auth/register', () => {
     expect(res.body.error.code).toBe('VALIDATION_ERROR');
   });
 });
+
+describe('POST /api/auth/login', () => {
+  beforeEach(async () => {
+    await request(app).post('/api/auth/register').send(validUser);
+  });
+
+  it('returns 200 with a token and the public user for valid credentials', async () => {
+    const res = await request(app)
+      .post('/api/auth/login')
+      .send({ email: validUser.email, password: validUser.password });
+
+    expect(res.status).toBe(200);
+    expect(res.body.token).toEqual(expect.any(String));
+    expect(res.body.user).toMatchObject({ email: validUser.email, role: 'USER' });
+    expect(res.body.user).not.toHaveProperty('passwordHash');
+  });
+
+  it('accepts the email in any letter case', async () => {
+    const res = await request(app)
+      .post('/api/auth/login')
+      .send({ email: 'Asha@EXAMPLE.com', password: validUser.password });
+
+    expect(res.status).toBe(200);
+  });
+
+  it('rejects a wrong password with 401 INVALID_CREDENTIALS', async () => {
+    const res = await request(app)
+      .post('/api/auth/login')
+      .send({ email: validUser.email, password: 'wrong-password' });
+
+    expect(res.status).toBe(401);
+    expect(res.body.error.code).toBe('INVALID_CREDENTIALS');
+  });
+
+  it('rejects an unknown email with the same 401 INVALID_CREDENTIALS', async () => {
+    const res = await request(app)
+      .post('/api/auth/login')
+      .send({ email: 'nobody@example.com', password: validUser.password });
+
+    expect(res.status).toBe(401);
+    expect(res.body.error.code).toBe('INVALID_CREDENTIALS');
+  });
+
+  it('rejects a missing password with 400 VALIDATION_ERROR', async () => {
+    const res = await request(app).post('/api/auth/login').send({ email: validUser.email });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('VALIDATION_ERROR');
+  });
+});
