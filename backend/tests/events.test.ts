@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { createApp } from '../src/app';
-import { prisma, resetDb } from './helpers/db';
+import { MISSING_ID, prisma, resetDb } from './helpers/db';
 import { createEvent, daysFromNow } from './helpers/events';
 import { createAdmin, createUser } from './helpers/users';
 
@@ -54,7 +54,7 @@ describe('GET /api/events', () => {
     const res = await request(app).get('/api/events').set(auth);
 
     expect(res.body[0]).toEqual({
-      id: expect.any(Number),
+      id: expect.any(String),
       code: 'JAZZ-1',
       name: expect.any(String),
       venue: 'Town Hall',
@@ -86,7 +86,7 @@ describe('POST /api/events', () => {
     const res = await request(app).post('/api/events').set(auth).send(body);
 
     expect(res.status).toBe(201);
-    expect(res.body).toMatchObject({ ...body, id: expect.any(Number) });
+    expect(res.body).toMatchObject({ ...body, id: expect.any(String) });
   });
 
   it('returns 401 UNAUTHORIZED without a token', async () => {
@@ -186,19 +186,22 @@ describe('PUT /api/events/:id', () => {
   it('returns 404 NOT_FOUND for an unknown event', async () => {
     const { auth } = await createAdmin();
 
-    const res = await request(app).put('/api/events/999999').set(auth).send({ name: 'X' });
+    const res = await request(app).put(`/api/events/${MISSING_ID}`).set(auth).send({ name: 'X' });
 
     expect(res.status).toBe(404);
     expect(res.body.error.code).toBe('NOT_FOUND');
   });
 
-  it('returns 400 VALIDATION_ERROR for a non-numeric id', async () => {
+  it('returns 404 NOT_FOUND for a malformed id', async () => {
     const { auth } = await createAdmin();
 
-    const res = await request(app).put('/api/events/abc').set(auth).send({ name: 'X' });
+    const res = await request(app)
+      .put('/api/events/not-an-object-id')
+      .set(auth)
+      .send({ name: 'X' });
 
-    expect(res.status).toBe(400);
-    expect(res.body.error.code).toBe('VALIDATION_ERROR');
+    expect(res.status).toBe(404);
+    expect(res.body.error.code).toBe('NOT_FOUND');
   });
 
   it('returns 400 VALIDATION_ERROR for invalid field values', async () => {
@@ -252,7 +255,7 @@ describe('DELETE /api/events/:id', () => {
   it('returns 404 NOT_FOUND for an unknown event', async () => {
     const { auth } = await createAdmin();
 
-    const res = await request(app).delete('/api/events/999999').set(auth);
+    const res = await request(app).delete(`/api/events/${MISSING_ID}`).set(auth);
 
     expect(res.status).toBe(404);
   });
@@ -291,7 +294,7 @@ describe('POST /api/events/:id/add-seats', () => {
     const { auth } = await createAdmin();
 
     const res = await request(app)
-      .post('/api/events/999999/add-seats')
+      .post(`/api/events/${MISSING_ID}/add-seats`)
       .set(auth)
       .send({ seats: 5 });
 

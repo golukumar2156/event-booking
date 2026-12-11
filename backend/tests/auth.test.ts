@@ -15,7 +15,7 @@ describe('POST /api/auth/register', () => {
     expect(res.status).toBe(201);
     expect(res.body.token).toEqual(expect.any(String));
     expect(res.body.user).toEqual({
-      id: expect.any(Number),
+      id: expect.any(String),
       name: 'Asha Rao',
       email: 'asha@example.com',
       role: 'USER',

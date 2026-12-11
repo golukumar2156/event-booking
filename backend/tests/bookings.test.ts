@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { createApp } from '../src/app';
-import { prisma, resetDb } from './helpers/db';
+import { MISSING_ID, prisma, resetDb } from './helpers/db';
 import { createEvent, daysFromNow } from './helpers/events';
 import { createUser } from './helpers/users';
 
@@ -24,7 +24,7 @@ describe('POST /api/events/:id/book', () => {
 
     expect(res.status).toBe(201);
     expect(res.body).toMatchObject({
-      id: expect.any(Number),
+      id: expect.any(String),
       userId: user.id,
       eventId: event.id,
       tickets: 3,
@@ -132,7 +132,10 @@ describe('POST /api/events/:id/book', () => {
   it('returns 404 NOT_FOUND for an unknown event', async () => {
     const { auth } = await createUser();
 
-    const res = await request(app).post('/api/events/999999/book').set(auth).send({ tickets: 1 });
+    const res = await request(app)
+      .post(`/api/events/${MISSING_ID}/book`)
+      .set(auth)
+      .send({ tickets: 1 });
 
     expect(res.status).toBe(404);
   });
@@ -199,5 +202,16 @@ describe('GET /api/bookings/me', () => {
     const res = await request(app).get('/api/bookings/me');
 
     expect(res.status).toBe(401);
+  });
+});
+
+describe('malformed ids', () => {
+  it('returns 404 NOT_FOUND when booking with a malformed event id', async () => {
+    const { auth } = await createUser();
+
+    const res = await request(app).post('/api/events/12345/book').set(auth).send({ tickets: 1 });
+
+    expect(res.status).toBe(404);
+    expect(res.body.error.code).toBe('NOT_FOUND');
   });
 });

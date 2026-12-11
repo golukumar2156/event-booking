@@ -1,24 +1,25 @@
 import { execSync } from 'node:child_process';
-import { rmSync } from 'node:fs';
 import path from 'node:path';
-import dotenv from 'dotenv';
+import { MongoMemoryReplSet } from 'mongodb-memory-server';
+
+declare global {
+  var __MONGO_REPLSET__: MongoMemoryReplSet | undefined;
+}
 
 /**
- * Rebuilds the throwaway SQLite test database from the Prisma schema once per run.
- * The file is deleted and re-pushed rather than using `--force-reset`, which Prisma
- * refuses to run non-interactively from automated agents.
+ * Starts a throwaway in-memory MongoDB replica set (Prisma needs a replica set for
+ * transactions) and pushes the Prisma schema to it, so tests never touch Atlas.
  */
-export default function globalSetup(): void {
-  const root = path.resolve(__dirname, '../..');
-  const { parsed } = dotenv.config({ path: path.join(root, '.env.test'), quiet: true });
-  const dbFile = parsed?.DATABASE_URL?.replace(/^file:/, '') ?? './test.db';
+export default async function globalSetup(): Promise<void> {
+  const replSet = await MongoMemoryReplSet.create({
+    replSet: { count: 1, storageEngine: 'wiredTiger' },
+  });
+  globalThis.__MONGO_REPLSET__ = replSet;
+  process.env.MONGO_URI = replSet.getUri('ticketing_test');
 
-  for (const suffix of ['', '-journal']) {
-    rmSync(path.resolve(root, 'prisma', dbFile + suffix), { force: true });
-  }
   execSync('npx prisma db push --skip-generate', {
-    cwd: root,
-    env: { ...process.env, ...parsed },
+    cwd: path.resolve(__dirname, '../..'),
+    env: process.env,
     stdio: 'ignore',
   });
 }
