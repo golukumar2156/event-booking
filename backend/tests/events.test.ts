@@ -167,10 +167,7 @@ describe('PUT /api/events/:id', () => {
     await createEvent({ code: 'TAKEN' });
     const event = await createEvent({ code: 'MINE' });
 
-    const res = await request(app)
-      .put(`/api/events/${event.id}`)
-      .set(auth)
-      .send({ code: 'TAKEN' });
+    const res = await request(app).put(`/api/events/${event.id}`).set(auth).send({ code: 'TAKEN' });
 
     expect(res.status).toBe(409);
     expect(res.body.error.code).toBe('DUPLICATE_EVENT_CODE');
@@ -258,5 +255,65 @@ describe('DELETE /api/events/:id', () => {
     const res = await request(app).delete('/api/events/999999').set(auth);
 
     expect(res.status).toBe(404);
+  });
+});
+
+describe('POST /api/events/:id/add-seats', () => {
+  it('lets an admin increase seatsAvailable', async () => {
+    const { auth } = await createAdmin();
+    const event = await createEvent({ seatsAvailable: 10 });
+
+    const res = await request(app)
+      .post(`/api/events/${event.id}/add-seats`)
+      .set(auth)
+      .send({ seats: 15 });
+
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ id: event.id, seatsAvailable: 25 });
+  });
+
+  it('returns 403 FORBIDDEN for a regular user', async () => {
+    const { auth } = await createUser();
+    const event = await createEvent({ seatsAvailable: 10 });
+
+    const res = await request(app)
+      .post(`/api/events/${event.id}/add-seats`)
+      .set(auth)
+      .send({ seats: 5 });
+
+    expect(res.status).toBe(403);
+    expect((await prisma.event.findUniqueOrThrow({ where: { id: event.id } })).seatsAvailable).toBe(
+      10,
+    );
+  });
+
+  it('returns 404 NOT_FOUND for an unknown event', async () => {
+    const { auth } = await createAdmin();
+
+    const res = await request(app)
+      .post('/api/events/999999/add-seats')
+      .set(auth)
+      .send({ seats: 5 });
+
+    expect(res.status).toBe(404);
+  });
+
+  it.each([
+    ['zero', 0],
+    ['negative', -2],
+    ['fractional', 2.5],
+    ['string', '5'],
+    ['missing', undefined],
+  ])('rejects %s seats with 400 VALIDATION_ERROR', async (_label, seats) => {
+    const { auth } = await createAdmin();
+    const event = await createEvent({ seatsAvailable: 10 });
+
+    const res = await request(app)
+      .post(`/api/events/${event.id}/add-seats`)
+      .set(auth)
+      .send({ seats });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('VALIDATION_ERROR');
   });
 });
