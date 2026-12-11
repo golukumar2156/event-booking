@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { authenticate } from '../../middleware/authenticate';
 import { requireObjectIdParam } from '../../middleware/objectIdParam';
 import { validate } from '../../middleware/validate';
-import { bookTickets, listMyBookings } from './bookings.controller';
+import { bookTickets, cancelBooking, listMyBookings } from './bookings.controller';
 import { bookTicketsSchema } from './bookings.schemas';
 
 /** Mounted under /api/events: booking is an action on an event. */
@@ -22,3 +22,4 @@ export const bookingsRouter = Router();
 bookingsRouter.use(authenticate);
 
 bookingsRouter.get('/me', listMyBookings);
+bookingsRouter.post('/:id/cancel', requireObjectIdParam, cancelBooking);

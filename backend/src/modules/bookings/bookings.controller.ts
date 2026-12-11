@@ -11,3 +11,7 @@ export const bookTickets = asyncHandler(async (req, res) => {
 export const listMyBookings = asyncHandler(async (req, res) => {
   res.json(await bookingsService.listForUser(currentUser(req).id));
 });
+
+export const cancelBooking = asyncHandler(async (req, res) => {
+  res.json(await bookingsService.cancel(currentUser(req).id, routeId(req)));
+});
