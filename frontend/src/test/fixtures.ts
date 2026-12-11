@@ -4,7 +4,7 @@ const HOUR = 60 * 60 * 1000;
 
 export function makeEvent(overrides: Partial<Event> = {}): Event {
   return {
-    id: 1,
+    id: '64b7f0c2a1e4d3b2c1a09f01',
     code: 'ROCK-1',
     name: 'Indie Night',
     venue: 'Blue Frog, Mumbai',
@@ -21,8 +21,8 @@ export function makeEvent(overrides: Partial<Event> = {}): Event {
 export function makeBooking(overrides: Partial<Booking> = {}): Booking {
   const event = overrides.event ?? makeEvent();
   return {
-    id: 10,
-    userId: 1,
+    id: '64b7f0c2a1e4d3b2c1a09f10',
+    userId: '64b7f0c2a1e4d3b2c1a09fa1',
     eventId: event.id,
     tickets: 2,
     totalPrice: event.price * 2,

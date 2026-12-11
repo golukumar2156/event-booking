@@ -42,7 +42,7 @@ describe('LoginPage', () => {
     const user = userEvent.setup();
     login.mockResolvedValue({
       token: 'tok',
-      user: { id: 1, name: 'Asha', email: 'a@b.co', role: 'USER' },
+      user: { id: '64b7f0c2a1e4d3b2c1a09fa1', name: 'Asha', email: 'a@b.co', role: 'USER' },
     });
     renderWithProviders(<LoginPage />);
     await user.type(screen.getByLabelText('Email'), 'a@b.co');

@@ -9,13 +9,13 @@ export const searchEvents = (params: EventSearchParams) =>
 export const createEvent = (input: EventInput) =>
   request<Event>('/events', { method: 'POST', body: input });
 
-export const updateEvent = (id: number, input: Partial<EventInput>) =>
+export const updateEvent = (id: string, input: Partial<EventInput>) =>
   request<Event>(`/events/${id}`, { method: 'PUT', body: input });
 
-export const deleteEvent = (id: number) => request<void>(`/events/${id}`, { method: 'DELETE' });
+export const deleteEvent = (id: string) => request<void>(`/events/${id}`, { method: 'DELETE' });
 
-export const bookEvent = (id: number, tickets: number) =>
+export const bookEvent = (id: string, tickets: number) =>
   request<Booking>(`/events/${id}/book`, { method: 'POST', body: { tickets } });
 
-export const addSeats = (id: number, seats: number) =>
+export const addSeats = (id: string, seats: number) =>
   request<Event>(`/events/${id}/add-seats`, { method: 'POST', body: { seats } });

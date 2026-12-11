@@ -8,14 +8,14 @@ export type Category = (typeof CATEGORIES)[number];
 export type BookingStatus = 'CONFIRMED' | 'CANCELLED';
 
 export interface User {
-  id: number;
+  id: string;
   name: string;
   email: string;
   role: Role;
 }
 
 export interface Event {
-  id: number;
+  id: string;
   code: string;
   name: string;
   venue: string;
@@ -28,9 +28,9 @@ export interface Event {
 }
 
 export interface Booking {
-  id: number;
-  userId: number;
-  eventId: number;
+  id: string;
+  userId: string;
+  eventId: string;
   tickets: number;
   totalPrice: number;
   status: BookingStatus;
