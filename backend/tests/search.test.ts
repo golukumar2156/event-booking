@@ -97,6 +97,14 @@ describe('GET /api/events/search', () => {
     expect(codes(res.body)).toEqual(['JAZZ', 'FINAL']);
   });
 
+  it('treats a date-only to as inclusive of that whole day', async () => {
+    const finalDay = daysFromNow(15).toISOString().slice(0, 10);
+
+    const res = await search({ from: finalDay, to: finalDay });
+
+    expect(codes(res.body)).toEqual(['FINAL']);
+  });
+
   it('filters by an inclusive price range', async () => {
     const res = await search({ minPrice: 30, maxPrice: 80 });
 
