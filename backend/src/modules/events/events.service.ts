@@ -1,11 +1,18 @@
 import type { Event } from '@prisma/client';
 import { AppError } from '../../errors/AppError';
 import { prisma } from '../../lib/prisma';
-import type { CreateEventInput } from './events.schemas';
+import type { CreateEventInput, UpdateEventInput } from './events.schemas';
 
-async function assertCodeAvailable(code: string): Promise<void> {
+async function findOrThrow(id: number): Promise<Event> {
+  const event = await prisma.event.findUnique({ where: { id } });
+  if (!event) throw AppError.notFound('Event not found');
+  return event;
+}
+
+/** Codes must be unique across events; `exceptId` lets an event keep its own code on update. */
+async function assertCodeAvailable(code: string, exceptId?: number): Promise<void> {
   const clash = await prisma.event.findUnique({ where: { code }, select: { id: true } });
-  if (clash) {
+  if (clash && clash.id !== exceptId) {
     throw AppError.conflict('DUPLICATE_EVENT_CODE', `Event code "${code}" is already in use`);
   }
 }
@@ -23,5 +30,17 @@ export const eventsService = {
   async create(input: CreateEventInput): Promise<Event> {
     await assertCodeAvailable(input.code);
     return prisma.event.create({ data: input });
+  },
+
+  async update(id: number, input: UpdateEventInput): Promise<Event> {
+    await findOrThrow(id);
+    if (input.code !== undefined) await assertCodeAvailable(input.code, id);
+    return prisma.event.update({ where: { id }, data: input });
+  },
+
+  /** Bookings are removed by the schema's cascade rule along with the event. */
+  async remove(id: number): Promise<void> {
+    await findOrThrow(id);
+    await prisma.event.delete({ where: { id } });
   },
 };
