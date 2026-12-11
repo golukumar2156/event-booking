@@ -23,3 +23,7 @@ export const deleteEvent = asyncHandler(async (req, res) => {
 export const searchEvents = asyncHandler(async (req, res) => {
   res.json(await eventsService.search(req.query as SearchEventsQuery));
 });
+
+export const addSeats = asyncHandler(async (req, res) => {
+  res.json(await eventsService.addSeats(routeId(req.params), req.body));
+});

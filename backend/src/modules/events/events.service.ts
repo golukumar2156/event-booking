@@ -1,7 +1,12 @@
 import type { Event, Prisma } from '@prisma/client';
 import { AppError } from '../../errors/AppError';
 import { prisma } from '../../lib/prisma';
-import type { CreateEventInput, SearchEventsQuery, UpdateEventInput } from './events.schemas';
+import type {
+  AddSeatsInput,
+  CreateEventInput,
+  SearchEventsQuery,
+  UpdateEventInput,
+} from './events.schemas';
 
 async function findOrThrow(id: number): Promise<Event> {
   const event = await prisma.event.findUnique({ where: { id } });
@@ -58,5 +63,11 @@ export const eventsService = {
   async remove(id: number): Promise<void> {
     await findOrThrow(id);
     await prisma.event.delete({ where: { id } });
+  },
+
+  /** Incremented atomically in the database so it cannot race with concurrent bookings. */
+  async addSeats(id: number, { seats }: AddSeatsInput): Promise<Event> {
+    await findOrThrow(id);
+    return prisma.event.update({ where: { id }, data: { seatsAvailable: { increment: seats } } });
   },
 };
