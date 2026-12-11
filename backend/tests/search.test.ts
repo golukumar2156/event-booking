@@ -70,6 +70,16 @@ describe('GET /api/events/search', () => {
     expect(codes(res.body)).toEqual(['OLDJAZZ', 'JAZZ']);
   });
 
+  it('treats regex metacharacters in q literally', async () => {
+    await createEvent({ code: 'CPP', name: 'C++ Summit (Online)', startsAt: daysFromNow(3) });
+
+    const ok = await search({ q: 'c++ summit (' });
+    const wildcard = await search({ q: '.*' });
+
+    expect(codes(ok.body)).toEqual(['CPP']);
+    expect(wildcard.body).toEqual([]);
+  });
+
   it('matches venue as a contains filter', async () => {
     const res = await search({ venue: 'riverside' });
 
