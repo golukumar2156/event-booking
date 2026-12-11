@@ -25,6 +25,15 @@ export const idParamsSchema = z.object({
 export type UpdateEventInput = z.infer<typeof updateEventSchema>;
 export type IdParams = z.infer<typeof idParamsSchema>;
 
+const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
+const LAST_MS_OF_DAY = 'T23:59:59.999Z';
+
+/** An upper bound given as a bare date (e.g. from a date picker) should include that whole day. */
+const endOfDayIfDateOnly = z
+  .string()
+  .transform((value) => (DATE_ONLY.test(value) ? value + LAST_MS_OF_DAY : value))
+  .pipe(z.coerce.date());
+
 /** Query strings arrive as text and blank inputs as ""; treat blanks as "filter not set". */
 const optionalQuery = <T extends z.ZodType>(schema: T) =>
   z.preprocess((value) => (value === '' ? undefined : value), schema.optional());
@@ -35,7 +44,7 @@ export const searchEventsSchema = z
     venue: optionalQuery(z.string().trim()),
     category: optionalQuery(z.enum(EVENT_CATEGORIES)),
     from: optionalQuery(isoDate),
-    to: optionalQuery(isoDate),
+    to: optionalQuery(endOfDayIfDateOnly),
     minPrice: optionalQuery(z.coerce.number().nonnegative()),
     maxPrice: optionalQuery(z.coerce.number().nonnegative()),
   })
