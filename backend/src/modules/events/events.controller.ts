@@ -1,5 +1,5 @@
 import { asyncHandler } from '../../lib/asyncHandler';
-import type { IdParams } from './events.schemas';
+import type { IdParams, SearchEventsQuery } from './events.schemas';
 import { eventsService } from './events.service';
 
 const eventId = (params: unknown): number => (params as IdParams).id;
@@ -19,4 +19,8 @@ export const updateEvent = asyncHandler(async (req, res) => {
 export const deleteEvent = asyncHandler(async (req, res) => {
   await eventsService.remove(eventId(req.params));
   res.status(204).end();
+});
+
+export const searchEvents = asyncHandler(async (req, res) => {
+  res.json(await eventsService.search(req.query as SearchEventsQuery));
 });

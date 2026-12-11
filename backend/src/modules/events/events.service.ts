@@ -1,7 +1,7 @@
-import type { Event } from '@prisma/client';
+import type { Event, Prisma } from '@prisma/client';
 import { AppError } from '../../errors/AppError';
 import { prisma } from '../../lib/prisma';
-import type { CreateEventInput, UpdateEventInput } from './events.schemas';
+import type { CreateEventInput, SearchEventsQuery, UpdateEventInput } from './events.schemas';
 
 async function findOrThrow(id: number): Promise<Event> {
   const event = await prisma.event.findUnique({ where: { id } });
@@ -17,6 +17,17 @@ async function assertCodeAvailable(code: string, exceptId?: number): Promise<voi
   }
 }
 
+/** SQLite's LIKE (used by `contains`) is already case-insensitive for ASCII text. */
+function toSearchWhere(f: SearchEventsQuery): Prisma.EventWhereInput {
+  return {
+    name: f.q ? { contains: f.q } : undefined,
+    venue: f.venue ? { contains: f.venue } : undefined,
+    category: f.category,
+    startsAt: { gte: f.from, lte: f.to },
+    price: { gte: f.minPrice, lte: f.maxPrice },
+  };
+}
+
 /** Event catalogue queries and admin maintenance. */
 export const eventsService = {
   /** Only events that have not started yet are bookable, so only those are listed. */
@@ -25,6 +36,11 @@ export const eventsService = {
       where: { startsAt: { gt: new Date() } },
       orderBy: { startsAt: 'asc' },
     });
+  },
+
+  /** Unlike the listing, search includes past events unless `from` narrows the range. */
+  search(filters: SearchEventsQuery): Promise<Event[]> {
+    return prisma.event.findMany({ where: toSearchWhere(filters), orderBy: { startsAt: 'asc' } });
   },
 
   async create(input: CreateEventInput): Promise<Event> {
