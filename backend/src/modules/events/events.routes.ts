@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { authenticate } from '../../middleware/authenticate';
 import { requireRole } from '../../middleware/requireRole';
+import { idParamsSchema } from '../../lib/schemas';
 import { validate } from '../../middleware/validate';
 import {
   createEvent,
@@ -9,12 +10,7 @@ import {
   searchEvents,
   updateEvent,
 } from './events.controller';
-import {
-  createEventSchema,
-  idParamsSchema,
-  searchEventsSchema,
-  updateEventSchema,
-} from './events.schemas';
+import { createEventSchema, searchEventsSchema, updateEventSchema } from './events.schemas';
 
 export const eventsRouter = Router();
 const adminOnly = requireRole('ADMIN');

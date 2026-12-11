@@ -18,12 +18,7 @@ export type CreateEventInput = z.infer<typeof createEventSchema>;
 
 export const updateEventSchema = createEventSchema.partial();
 
-export const idParamsSchema = z.object({
-  id: z.coerce.number().int().positive(),
-});
-
 export type UpdateEventInput = z.infer<typeof updateEventSchema>;
-export type IdParams = z.infer<typeof idParamsSchema>;
 
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 const LAST_MS_OF_DAY = 'T23:59:59.999Z';

@@ -1,8 +1,7 @@
 import { asyncHandler } from '../../lib/asyncHandler';
-import type { IdParams, SearchEventsQuery } from './events.schemas';
+import { routeId } from '../../lib/schemas';
+import type { SearchEventsQuery } from './events.schemas';
 import { eventsService } from './events.service';
-
-const eventId = (params: unknown): number => (params as IdParams).id;
 
 export const listUpcoming = asyncHandler(async (_req, res) => {
   res.json(await eventsService.listUpcoming());
@@ -13,11 +12,11 @@ export const createEvent = asyncHandler(async (req, res) => {
 });
 
 export const updateEvent = asyncHandler(async (req, res) => {
-  res.json(await eventsService.update(eventId(req.params), req.body));
+  res.json(await eventsService.update(routeId(req.params), req.body));
 });
 
 export const deleteEvent = asyncHandler(async (req, res) => {
-  await eventsService.remove(eventId(req.params));
+  await eventsService.remove(routeId(req.params));
   res.status(204).end();
 });
 
