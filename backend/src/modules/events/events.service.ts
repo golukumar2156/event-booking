@@ -1,5 +1,6 @@
 import type { Event, Prisma } from '@prisma/client';
 import { AppError } from '../../errors/AppError';
+import { escapeRegex } from '../../lib/escapeRegex';
 import { prisma } from '../../lib/prisma';
 import type {
   AddSeatsInput,
@@ -22,10 +23,15 @@ async function assertCodeAvailable(code: string, exceptId?: string): Promise<voi
   }
 }
 
+const containsText = (text: string): Prisma.StringFilter => ({
+  contains: escapeRegex(text),
+  mode: 'insensitive',
+});
+
 function toSearchWhere(f: SearchEventsQuery): Prisma.EventWhereInput {
   return {
-    name: f.q ? { contains: f.q, mode: 'insensitive' } : undefined,
-    venue: f.venue ? { contains: f.venue, mode: 'insensitive' } : undefined,
+    name: f.q ? containsText(f.q) : undefined,
+    venue: f.venue ? containsText(f.venue) : undefined,
     category: f.category,
     startsAt: { gte: f.from, lte: f.to },
     price: { gte: f.minPrice, lte: f.maxPrice },
