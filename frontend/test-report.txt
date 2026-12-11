@@ -1,0 +1,53 @@
+
+ RUN  v3.2.7 C:/Users/Golu/event-booking/frontend
+
+ ✓ src/utils/eventStatus.test.ts > event status helpers > detects sold out and low seats 2ms
+ ✓ src/utils/eventStatus.test.ts > event status helpers > detects started events relative to now 1ms
+ ✓ src/utils/eventStatus.test.ts > event status helpers > gives a booking block reason, preferring "Event started" 1ms
+ ✓ src/utils/eventStatus.test.ts > event status helpers > only allows cancelling confirmed bookings for events that have not started 1ms
+ ✓ src/api/client.test.ts > api client > builds query strings without empty values 3ms
+ ✓ src/api/client.test.ts > api client > attaches the bearer token and JSON body 2ms
+ ✓ src/api/client.test.ts > api client > throws ApiError with the server code and message 10ms
+ ✓ src/api/client.test.ts > api client > returns undefined for 204 responses 1ms
+ ✓ src/api/client.test.ts > api client > reports network failures as NETWORK_ERROR 1ms
+ ✓ src/api/client.test.ts > api client > calls the unauthorized handler on 401 outside /auth 1ms
+ ✓ src/utils/validation.test.ts > auth validation > requires a valid email and password on login 3ms
+ ✓ src/utils/validation.test.ts > auth validation > checks name, password length and confirmation on register 1ms
+ ✓ src/utils/validation.test.ts > validateTickets > rejects "" with max 5 0ms
+ ✓ src/utils/validation.test.ts > validateTickets > rejects "0" with max 5 0ms
+ ✓ src/utils/validation.test.ts > validateTickets > rejects "1.5" with max 5 5ms
+ ✓ src/utils/validation.test.ts > validateTickets > rejects "6" with max 5 0ms
+ ✓ src/utils/validation.test.ts > validateTickets > rejects "2" with max 1 0ms
+ ✓ src/utils/validation.test.ts > validateTickets > accepts counts within range 1ms
+ ✓ src/utils/validation.test.ts > validateEventForm > accepts a valid form 1ms
+ ✓ src/utils/validation.test.ts > validateEventForm > flags missing and invalid fields 1ms
+ ✓ src/utils/validation.test.ts > validateEventForm > rejects past start dates only for new events 0ms
+ ✓ src/utils/eventDiff.test.ts > diffEventInput > returns only changed fields 3ms
+ ✓ src/hooks/useEvents.test.ts > toSearchParams > drops blanks, converts numbers and defaults `from` to now 3ms
+ ✓ src/hooks/useEvents.test.ts > toSearchParams > knows when filters are active 1ms
+ ✓ src/hooks/useEvents.test.ts > useEvents > uses /events with no filters and /events/search otherwise 122ms
+ ✓ src/components/events/BookButton.test.tsx > BookButton > is enabled and calls onBook for a bookable event 172ms
+ ✓ src/components/events/BookButton.test.tsx > BookButton > is disabled with "Sold out" when no seats remain 12ms
+ ✓ src/components/events/BookButton.test.tsx > BookButton > is disabled with "Event started" once the event has begun 16ms
+ ✓ src/components/bookings/BookingCard.test.tsx > BookingCard > offers cancel for a confirmed upcoming booking 219ms
+ ✓ src/components/bookings/BookingCard.test.tsx > BookingCard > hides cancel for cancelled bookings 9ms
+ ✓ src/components/bookings/BookingCard.test.tsx > BookingCard > hides cancel once the event has started 12ms
+ ✓ src/components/events/BookingModal.test.tsx > BookingModal > is an accessible dialog labelled by the event name 138ms
+ ✓ src/pages/MyBookingsPage.test.tsx > MyBookingsPage > confirms before cancelling, then refreshes the list 310ms
+ ✓ src/pages/MyBookingsPage.test.tsx > MyBookingsPage > shows an empty state 16ms
+ ✓ src/components/events/BookingModal.test.tsx > BookingModal > steps between 1 and seatsAvailable and updates the live total 165ms
+ ✓ src/components/events/BookingModal.test.tsx > BookingModal > shows a validation error and blocks submit when exceeding available seats 120ms
+ ✓ src/pages/LoginPage.test.tsx > LoginPage > validates fields before calling the API 512ms
+ ✓ src/components/events/BookingModal.test.tsx > BookingModal > books the chosen ticket count 106ms
+ ✓ src/components/events/BookingModal.test.tsx > BookingModal > shows a friendly server error 72ms
+ ✓ src/components/events/BookingModal.test.tsx > BookingModal > closes on Escape 32ms
+ ✓ src/pages/LoginPage.test.tsx > LoginPage > shows the server error for bad credentials 388ms
+ ✓ src/pages/RegisterPage.test.tsx > RegisterPage > enforces password length and confirmation 936ms
+ ✓ src/pages/LoginPage.test.tsx > LoginPage > stores the session on success 376ms
+ ✓ src/pages/RegisterPage.test.tsx > RegisterPage > shows EMAIL_TAKEN against the email field 885ms
+
+ Test Files  11 passed (11)
+      Tests  44 passed (44)
+   Start at  18:48:15
+   Duration  7.85s (transform 1.37s, setup 5.65s, collect 6.62s, tests 4.68s, environment 34.43s, prepare 3.72s)
+
