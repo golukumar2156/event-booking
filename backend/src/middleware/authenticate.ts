@@ -5,7 +5,7 @@ import { prisma } from '../lib/prisma';
 import { type Role, verifyToken } from '../lib/token';
 
 export interface AuthUser {
-  id: number;
+  id: string;
   role: Role;
 }
 

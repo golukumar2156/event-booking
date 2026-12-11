@@ -3,12 +3,12 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider = "mongodb"
+  url      = env("MONGO_URI")
 }
 
 model User {
-  id           Int       @id @default(autoincrement())
+  id           String    @id @default(auto()) @map("_id") @db.ObjectId
   name         String
   email        String    @unique
   passwordHash String
@@ -18,7 +18,7 @@ model User {
 }
 
 model Event {
-  id             Int       @id @default(autoincrement())
+  id             String    @id @default(auto()) @map("_id") @db.ObjectId
   code           String    @unique
   name           String
   venue          String
@@ -34,9 +34,9 @@ model Event {
 }
 
 model Booking {
-  id          Int       @id @default(autoincrement())
-  userId      Int
-  eventId     Int
+  id          String    @id @default(auto()) @map("_id") @db.ObjectId
+  userId      String    @db.ObjectId
+  eventId     String    @db.ObjectId
   tickets     Int
   totalPrice  Float
   status      String    @default("CONFIRMED")

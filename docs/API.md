@@ -17,12 +17,12 @@ Every error response is `{ "error": { "code": string, "message": string } }`.
 ## Models
 
 ```ts
-User    { id: number; name: string; email: string; role: "USER" | "ADMIN" }
-Event   { id: number; code: string; name: string; venue: string;
+User    { id: string; name: string; email: string; role: "USER" | "ADMIN" }
+Event   { id: string; code: string; name: string; venue: string;
           category: "CONCERT" | "CONFERENCE" | "SPORTS" | "THEATRE";
           startsAt: string /* ISO */; price: number; seatsAvailable: number;
           createdAt: string; updatedAt: string }
-Booking { id: number; userId: number; eventId: number; tickets: number;
+Booking { id: string; userId: string; eventId: string; tickets: number;
           totalPrice: number; status: "CONFIRMED" | "CANCELLED";
           bookedAt: string; cancelledAt: string | null; event: Event }
 ```
@@ -45,3 +45,5 @@ Booking { id: number; userId: number; eventId: number; tickets: number;
 
 `q` matches the event name (case-insensitive contains). `venue` is a contains match too.
 `from`/`to` are ISO dates bounding `startsAt`. Search returns past events as well, unless `from` is given.
+
+All ids are MongoDB ObjectIds serialised as 24-character hex strings. A malformed `:id` in a path returns 404 `NOT_FOUND`, the same as an id that does not exist.

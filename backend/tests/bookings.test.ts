@@ -9,7 +9,7 @@ const app = createApp();
 beforeEach(resetDb);
 afterAll(() => prisma.$disconnect());
 
-const seatsLeft = async (eventId: number) =>
+const seatsLeft = async (eventId: string) =>
   (await prisma.event.findUniqueOrThrow({ where: { id: eventId } })).seatsAvailable;
 
 describe('POST /api/events/:id/book', () => {
@@ -186,7 +186,7 @@ describe('GET /api/bookings/me', () => {
       'SECOND',
       'FIRST',
     ]);
-    expect(res.body.every((b: { userId: number }) => b.userId === me.user.id)).toBe(true);
+    expect(res.body.every((b: { userId: string }) => b.userId === me.user.id)).toBe(true);
   });
 
   it('returns an empty list for a user without bookings', async () => {

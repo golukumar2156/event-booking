@@ -8,7 +8,7 @@ import type { LoginInput, RegisterInput } from './auth.schemas';
 const BCRYPT_ROUNDS = 10;
 
 export interface PublicUser {
-  id: number;
+  id: string;
   name: string;
   email: string;
   role: Role;

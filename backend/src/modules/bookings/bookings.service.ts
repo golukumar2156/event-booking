@@ -1,6 +1,7 @@
 import type { Booking, Event } from '@prisma/client';
 import { AppError } from '../../errors/AppError';
 import { prisma } from '../../lib/prisma';
+import { withWriteConflictRetry } from '../../lib/withWriteConflictRetry';
 
 export type BookingWithEvent = Booking & { event: Event };
 
@@ -14,30 +15,32 @@ export const bookingsService = {
    * Seats are decremented with a conditional `updateMany` (only if enough remain), so two
    * concurrent requests can never both take the last seats even without row locks.
    */
-  book(userId: number, eventId: number, tickets: number): Promise<BookingWithEvent> {
-    return prisma.$transaction(async (tx) => {
-      const event = await tx.event.findUnique({ where: { id: eventId } });
-      if (!event) throw AppError.notFound('Event not found');
-      if (hasStarted(event)) {
-        throw AppError.badRequest('EVENT_ALREADY_STARTED', 'This event has already started');
-      }
+  book(userId: string, eventId: string, tickets: number): Promise<BookingWithEvent> {
+    return withWriteConflictRetry(() =>
+      prisma.$transaction(async (tx) => {
+        const event = await tx.event.findUnique({ where: { id: eventId } });
+        if (!event) throw AppError.notFound('Event not found');
+        if (hasStarted(event)) {
+          throw AppError.badRequest('EVENT_ALREADY_STARTED', 'This event has already started');
+        }
 
-      const { count } = await tx.event.updateMany({
-        where: { id: eventId, seatsAvailable: { gte: tickets } },
-        data: { seatsAvailable: { decrement: tickets } },
-      });
-      if (count === 0) {
-        throw AppError.conflict('INSUFFICIENT_SEATS', 'Not enough seats available');
-      }
+        const { count } = await tx.event.updateMany({
+          where: { id: eventId, seatsAvailable: { gte: tickets } },
+          data: { seatsAvailable: { decrement: tickets } },
+        });
+        if (count === 0) {
+          throw AppError.conflict('INSUFFICIENT_SEATS', 'Not enough seats available');
+        }
 
-      return tx.booking.create({
-        data: { userId, eventId, tickets, totalPrice: roundMoney(event.price * tickets) },
-        include: { event: true },
-      });
-    });
+        return tx.booking.create({
+          data: { userId, eventId, tickets, totalPrice: roundMoney(event.price * tickets) },
+          include: { event: true },
+        });
+      }),
+    );
   },
 
-  listForUser(userId: number): Promise<BookingWithEvent[]> {
+  listForUser(userId: string): Promise<BookingWithEvent[]> {
     return prisma.booking.findMany({
       where: { userId },
       include: { event: true },

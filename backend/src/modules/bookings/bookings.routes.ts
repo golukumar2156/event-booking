@@ -1,6 +1,6 @@
 import { Router } from 'express';
-import { idParamsSchema } from '../../lib/schemas';
 import { authenticate } from '../../middleware/authenticate';
+import { requireObjectIdParam } from '../../middleware/objectIdParam';
 import { validate } from '../../middleware/validate';
 import { bookTickets, listMyBookings } from './bookings.controller';
 import { bookTicketsSchema } from './bookings.schemas';
@@ -11,7 +11,7 @@ export const eventBookingsRouter = Router();
 eventBookingsRouter.post(
   '/:id/book',
   authenticate,
-  validate(idParamsSchema, 'params'),
+  requireObjectIdParam,
   validate(bookTicketsSchema, 'body', 'INVALID_TICKET_COUNT'),
   bookTickets,
 );

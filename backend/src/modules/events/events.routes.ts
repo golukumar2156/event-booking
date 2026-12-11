@@ -1,6 +1,6 @@
 import { Router } from 'express';
-import { idParamsSchema } from '../../lib/schemas';
 import { authenticate } from '../../middleware/authenticate';
+import { requireObjectIdParam } from '../../middleware/objectIdParam';
 import { requireRole } from '../../middleware/requireRole';
 import { validate } from '../../middleware/validate';
 import {
@@ -20,13 +20,18 @@ import {
 
 export const eventsRouter = Router();
 const adminOnly = requireRole('ADMIN');
-const validId = validate(idParamsSchema, 'params');
 
 eventsRouter.use(authenticate);
 
 eventsRouter.get('/', listUpcoming);
 eventsRouter.get('/search', validate(searchEventsSchema, 'query'), searchEvents);
 eventsRouter.post('/', adminOnly, validate(createEventSchema), createEvent);
-eventsRouter.put('/:id', adminOnly, validId, validate(updateEventSchema), updateEvent);
-eventsRouter.delete('/:id', adminOnly, validId, deleteEvent);
-eventsRouter.post('/:id/add-seats', adminOnly, validId, validate(addSeatsSchema), addSeats);
+eventsRouter.put('/:id', adminOnly, requireObjectIdParam, validate(updateEventSchema), updateEvent);
+eventsRouter.delete('/:id', adminOnly, requireObjectIdParam, deleteEvent);
+eventsRouter.post(
+  '/:id/add-seats',
+  adminOnly,
+  requireObjectIdParam,
+  validate(addSeatsSchema),
+  addSeats,
+);

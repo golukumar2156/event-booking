@@ -1,14 +1,10 @@
 import { asyncHandler } from '../../lib/asyncHandler';
-import { routeId } from '../../lib/schemas';
+import { routeId } from '../../middleware/objectIdParam';
 import { currentUser } from '../../middleware/authenticate';
 import { bookingsService } from './bookings.service';
 
 export const bookTickets = asyncHandler(async (req, res) => {
-  const booking = await bookingsService.book(
-    currentUser(req).id,
-    routeId(req.params),
-    req.body.tickets,
-  );
+  const booking = await bookingsService.book(currentUser(req).id, routeId(req), req.body.tickets);
   res.status(201).json(booking);
 });
 
