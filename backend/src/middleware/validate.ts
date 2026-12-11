@@ -6,15 +6,20 @@ type RequestPart = 'body' | 'query' | 'params';
 
 /**
  * Parses a request part with a zod schema and replaces it with the parsed value,
- * so controllers only ever see trusted, correctly typed input.
+ * so controllers only ever see trusted, correctly typed input. `errorCode` lets a
+ * route surface a more specific contract code than VALIDATION_ERROR.
  */
-export function validate(schema: ZodType, part: RequestPart = 'body'): RequestHandler {
+export function validate(
+  schema: ZodType,
+  part: RequestPart = 'body',
+  errorCode = 'VALIDATION_ERROR',
+): RequestHandler {
   return (req, _res, next) => {
     const result = schema.safeParse(req[part]);
     if (!result.success) {
       const issue = result.error.issues[0];
       const where = issue.path.length ? `${issue.path.join('.')}: ` : '';
-      next(AppError.validation(`${where}${issue.message}`));
+      next(AppError.badRequest(errorCode, `${where}${issue.message}`));
       return;
     }
     req[part] = result.data as never;
