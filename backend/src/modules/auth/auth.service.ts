@@ -4,7 +4,7 @@ import jwt, { type SignOptions } from 'jsonwebtoken';
 import { env } from '../../config/env';
 import { AppError } from '../../errors/AppError';
 import { prisma } from '../../lib/prisma';
-import type { RegisterInput } from './auth.schemas';
+import type { LoginInput, RegisterInput } from './auth.schemas';
 
 const BCRYPT_ROUNDS = 10;
 
@@ -37,7 +37,10 @@ function issue(user: User): AuthResult {
   return { token: signToken(publicUser), user: publicUser };
 }
 
-/** Account creation. Self-registration always yields a USER; admins are provisioned via the seed. */
+/**
+ * Account creation and credential checks. Self-registration always yields a USER;
+ * admins are provisioned via the seed.
+ */
 export const authService = {
   async register(input: RegisterInput): Promise<AuthResult> {
     const existing = await prisma.user.findUnique({ where: { email: input.email } });
@@ -48,6 +51,16 @@ export const authService = {
     const user = await prisma.user.create({
       data: { name: input.name, email: input.email, passwordHash, role: 'USER' },
     });
+    return issue(user);
+  },
+
+  /** Unknown email and wrong password fail identically so accounts cannot be enumerated. */
+  async login(input: LoginInput): Promise<AuthResult> {
+    const user = await prisma.user.findUnique({ where: { email: input.email } });
+    const passwordMatches = user ? await bcrypt.compare(input.password, user.passwordHash) : false;
+    if (!user || !passwordMatches) {
+      throw AppError.unauthorized('Invalid email or password', 'INVALID_CREDENTIALS');
+    }
     return issue(user);
   },
 };
